@@ -218,3 +218,4 @@ __marimo__/
 ### Neuro specific ignores ###
 models/
 config.toml
+memories.json
