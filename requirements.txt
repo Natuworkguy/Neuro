@@ -1,0 +1,4 @@
+colorama
+pyttsx3
+vosk
+pyaudio
