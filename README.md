@@ -95,7 +95,7 @@ The assistant will:
 5. Speak the response back to you
 6. Repeat until you press `Ctrl+C`
 
-When you exit (Ctrl+C), it automatically saves the conversation history to `memories.json`.
+When you exit (Ctrl+C), it automatically saves the conversation history to `memories.json` (or whatever file is configured in config.toml).
 
 ## Project Structure
 
