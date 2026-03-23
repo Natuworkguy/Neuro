@@ -5,7 +5,7 @@ from colorama import Fore, Style
 from .config_loader import load_config
 from .chat import Chat, fix_base_url, is_ollama_online
 from .tts import multiprocessing, TTSEngine
-from .stt import record
+from .stt import record as stt_record
 
 config = load_config()
 
@@ -32,7 +32,7 @@ class App:
             print("Ollama server is online")
 
     def cycle(self) -> None:
-        user_message = record(DEVICE_INDEX=config.get("STT_DEVICE_INDEX", 3), SAMPLE_RATE=config.get("STT_SAMPLE_RATE", 44100), SILENCE_TIMEOUT=config.get("STT_SICENCE_TIMEOUT", 2.0), model_path=config.get("STT_VOSK_MODEL_PATH", None))
+        user_message = stt_record(DEVICE_INDEX=config.get("STT_DEVICE_INDEX", 3), SAMPLE_RATE=config.get("STT_SAMPLE_RATE", 44100), SILENCE_TIMEOUT=config.get("STT_SICENCE_TIMEOUT", 2.0), model_path=config.get("STT_VOSK_MODEL_PATH", None))
         response = self.chat.get_response(user_message)
         self.tts.speak(response)
 
