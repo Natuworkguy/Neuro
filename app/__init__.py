@@ -49,13 +49,14 @@ class App:
             print("Stopping cycle loop...")
             self.running = False
 
+            print("\n=== Running cleanup tasks ===")
             self.tasks = [{'SAVE_MEMORIES': self.chat.save_memories}]
             for task in self.tasks:
                 for task_name, task_func in task.items():
                     print(f"Saving agent memories... (Task {task_name})")
                     task_func()
                     print(f"{Fore.GREEN}Task {task_name} completed.{Style.RESET_ALL}")
-            print("All tasks completed.")
+            print("All tasks completed.\n")
 
             print("Exiting...")
 
