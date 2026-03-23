@@ -74,12 +74,8 @@ TTS_RATE = 175                                 # Speech rate (words per minute)
 
 To find the correct audio device index for your microphone:
 
-```python
-import pyaudio
-
-p = pyaudio.PyAudio()
-for i in range(p.get_device_count()):
-    print(f"{i}: {p.get_device_info_by_index(i)['name']}")
+```bash
+python3 tools/check_audio.py
 ```
 
 ## Usage
