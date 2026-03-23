@@ -87,7 +87,7 @@ class Chat:
             print(f"{Fore.YELLOW}ERROR: {e.__class__.__name__} when saving memories. \"{e}\"{Style.RESET_ALL}")
             print("Continuing without saving memories.")
 
-    def get_response(self, text: str) -> str:
+    def get_response(self, text: str, do_error_print: bool) -> str:
         """
         Sends a prompt to Ollama with conversation memory, auto-detects the
         first available model, and returns the assistant's response.
@@ -125,7 +125,10 @@ class Chat:
             self.conversation_history.pop()
 
             error = f"Error generating response: {e}"
-            print(error)
+
+            if do_error_print:
+                print(error)
+
             return error
 
         assistant_message = (
