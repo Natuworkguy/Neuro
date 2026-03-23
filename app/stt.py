@@ -19,7 +19,14 @@ def record(DEVICE_INDEX: int, SAMPLE_RATE: int, SILENCE_TIMEOUT: float, model_pa
         sys.exit(1)
     else:
         model_path = str(pathlib.Path(model_path).resolve())
-        model = Model(model_path)
+
+        try:
+            model = Model(model_path)
+        except Exception as e:
+            print(f"{Fore.RED}Error creating Vosk model: {str(e)}.")
+            print("Ensure you have a Vosk model downloaded.")
+            print(f"Refer to the documentation for more info.{Style.RESET_ALL}")
+            sys.exit(1)
 
     recognizer = KaldiRecognizer(model, SAMPLE_RATE)
 
