@@ -1,6 +1,8 @@
 import requests
 import os
 import json
+import pathlib
+import sys
 
 from typing import Optional
 from colorama import Fore, Style
@@ -8,15 +10,19 @@ from colorama import Fore, Style
 _DEFAULT_BASE_URL = "http://localhost:11434"
 _NO_MODELS_MSG = "No Ollama models found on local server."
 _NO_RESPONSE_MSG = "No response from Ollama."
-_DEFAULT_SYSTEM_PROMPT = \
-"""
-You are a helpful AI assistant named Neuro.
-You are a voice assistant that can help with a variety of tasks.
-You are friendly, helpful, and always try to provide accurate information.
-As a voice assistant, the user will be speaking to you, and the user's input may contain typos or be less formal than written text.
-You should do your best to understand the user's intent and provide a helpful response.
-You were developed by @Natuworkguy.
-"""
+
+try: _DEFAULT_SYSTEM_PROMPT = \
+    open(
+        os.path.join(
+            str(pathlib.Path(__file__).parent.parent),
+            "resources",
+            "DEFAULT_SYSTEM_PROMPT"
+        ),
+        'r'
+    ).read()
+except Exception as e:
+    print(f"{Fore.RED}ERROR: Could not load default system prompt. (resources/DEFAULT_SYSTEM_PROMPT) \"{e}\"{Style.RESET_ALL}")
+    sys.exit(1)
 
 def is_ollama_online(host: str) -> bool:
     try:
@@ -66,6 +72,8 @@ class Chat:
     def save_memories(self) -> None:
         if self._MEMORIES_PATH is None:
             return
+
+        self._append_message("system", "USER_EXIT")
 
         try:
             with open(self._MEMORIES_PATH, 'w') as f:
