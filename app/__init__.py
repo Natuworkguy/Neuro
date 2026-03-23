@@ -37,6 +37,8 @@ class App:
     def cycle(self) -> None:
         user_message = stt_record(DEVICE_INDEX=config.get("STT_DEVICE_INDEX", 3), SAMPLE_RATE=config.get("STT_SAMPLE_RATE", 44100), SILENCE_TIMEOUT=config.get("STT_SICENCE_TIMEOUT", 2.0), model_path=config.get("STT_VOSK_MODEL_PATH", None))
         response = self.chat.get_response(user_message)
+        if config.get("SHOW_RESPONSE", False):
+            print('\n' + response)
         self.tts.speak(response)
 
     def run(self) -> None:
