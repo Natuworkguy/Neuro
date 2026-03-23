@@ -59,13 +59,14 @@ Edit `config.toml` to customize settings:
 
 ```toml
 OLLAMA_BASE_URL = "http://192.168.12.34:11434" # Ollama server URL
+OLLAMA_MODEL_NAME = "gemma2"                   # Model name to use
+MEMORIES_PATH = "memories.json"                # Conversation history file
+SYSTEM_PROMPT = "You are a helpful assistant." # Ollama model system prompt
 STT_DEVICE_INDEX = 3                           # Audio input device
 STT_VOSK_MODEL_PATH = "models/vosk-model-small-en-us-0.15"
 STT_SILENCE_TIMEOUT = 2.0                      # Seconds of silence to end recording
 TTS_VOLUME = 1.0                               # Volume (0.0-1.0)
 TTS_RATE = 175                                 # Speech rate (words per minute)
-MEMORIES_PATH = "memories.json"                # Conversation history file
-SYSTEM_PROMPT = "You are a helpful voice assistant. Respond conversationally and concisely."
 ```
 
 ### Finding Your Audio Device Index

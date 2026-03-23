@@ -42,9 +42,15 @@ def fix_base_url(base_url: Optional[str], DO_LOGGING = False) -> str:
     return base_url
 
 class Chat:
-    def __init__(self, base_url: str, MEMORIES_PATH: Optional[str], SYSTEM_PROMPT: Optional[str] = None) -> None:
+    def __init__(self, base_url: str, MODEL_NAME: Optional[str], MEMORIES_PATH: Optional[str], SYSTEM_PROMPT: Optional[str] = None) -> None:
         self._MEMORIES_PATH = MEMORIES_PATH
+        self._MODEL_NAME = MODEL_NAME
         self.base_url = base_url.rstrip("/")
+
+        if self._MODEL_NAME is None:
+            print(f"{Fore.RED}ERROR: Model name must be configured in config.toml.{Style.RESET_ALL}")
+            sys.exit(1)
+
         if SYSTEM_PROMPT is not None:
             self.conversation_history = [{"role": "system", "content": SYSTEM_PROMPT}]
         else:
@@ -58,12 +64,11 @@ class Chat:
         else:
             print(f"{Fore.YELLOW}Memories file not found. Continuing with no memory.{Style.RESET_ALL}")
 
-    def _fetch_model_name(self) -> str | None:
-        """Fetches the first available model name from the Ollama server."""
-        response = requests.get(f"{self.base_url}/api/tags")
-        response.raise_for_status()
-        models = response.json().get("models", [])
-        return models[0]["name"] if models else None
+    def _fetch_model_name(self) -> str:
+        if self._MODEL_NAME is None:
+            return ''
+
+        return self._MODEL_NAME
 
     def _append_message(self, role: str, content: str) -> None:
         """Appends a message to the conversation history."""
@@ -118,7 +123,10 @@ class Chat:
             response.raise_for_status()
         except requests.exceptions.RequestException as e:
             self.conversation_history.pop()
-            return f"Error generating response: {e}"
+
+            error = f"Error generating response: {e}"
+            print(error)
+            return error
 
         assistant_message = (
             response.json()
