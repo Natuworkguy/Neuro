@@ -41,7 +41,7 @@ def record(DEVICE_INDEX: int, SAMPLE_RATE: int, SILENCE_TIMEOUT: float, model_pa
     )
     stream.start_stream()
 
-    print("Listening...")
+    print(f"{Fore.GREEN}Listening...{Style.RESET_ALL}")
 
     transcript_parts: list[str] = []
     last_speech_time: float = time.time()

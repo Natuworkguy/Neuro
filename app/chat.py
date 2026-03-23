@@ -114,6 +114,7 @@ class Chat:
             "stream": False,
         }
 
+        print(f"{Fore.BLUE}Generating response...{Style.RESET_ALL}")
         try:
             response = requests.post(
                 f"{self.base_url}/api/chat",
