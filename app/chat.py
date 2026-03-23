@@ -78,7 +78,7 @@ class Chat:
         if self._MEMORIES_PATH is None:
             return
 
-        self._append_message("system", "USER_EXIT")
+        self._append_message("system", "USER_SESSION_END")
 
         try:
             with open(self._MEMORIES_PATH, 'w') as f:
