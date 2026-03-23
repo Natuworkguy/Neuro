@@ -1,4 +1,5 @@
 import sys
+import colorama
 
 from colorama import Fore, Style
 
@@ -6,6 +7,8 @@ from .config_loader import load_config
 from .chat import Chat, fix_base_url, is_ollama_online
 from .tts import multiprocessing, TTSEngine
 from .stt import record as stt_record
+
+colorama.init(autoreset=False)
 
 config = load_config()
 
