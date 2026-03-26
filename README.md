@@ -55,7 +55,8 @@ A Python-based voice-enabled chatbot that combines speech recognition, text-to-s
 
 ## Configuration
 
-Edit `config.toml` to customize settings:
+Edit `config.toml` to customize settings.
+These are the default settings:
 
 ```toml
 OLLAMA_BASE_URL = "http://192.168.12.34:11434" # Ollama server URL
