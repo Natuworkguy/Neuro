@@ -73,11 +73,21 @@ TTS_RATE = 175                                 # Speech rate (words per minute)
 
 ### Finding Your Audio Device Index
 
-To find the correct audio device index for your microphone:
+If Neuro cannot hear you, try changing the input device.
+To do this, change the STT_DEVICE_INDEX on config.toml.
+To find the correct audio device index for your microphone, run:
 
 ```bash
 python3 tools/check_audio.py
 ```
+
+This command outputs a list with the following format:
+
+```text
+[INDEX]: [NAME] - Input channels: [INPUT CHANNELS]
+```
+
+Find the input device that you want to use, then put the index into config.toml.
 
 ## Usage
 
