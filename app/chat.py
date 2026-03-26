@@ -3,6 +3,7 @@ import os
 import json
 import pathlib
 import sys
+import datetime
 
 from typing import Optional
 from colorama import Fore, Style
@@ -47,6 +48,8 @@ class Chat:
         self._MODEL_NAME = MODEL_NAME
         self.base_url = base_url.rstrip("/")
 
+        self.conversation_history: list[dict[str, Optional[str]]]
+
         if self._MODEL_NAME is None:
             print(f"{Fore.RED}ERROR: Model name must be configured in config.toml.{Style.RESET_ALL}")
             sys.exit(1)
@@ -54,7 +57,7 @@ class Chat:
         if SYSTEM_PROMPT is not None:
             self.conversation_history = [{"role": "system", "content": SYSTEM_PROMPT}]
         else:
-            self.conversation_history: list[dict[str, str]] = [{"role": "system", "content": _DEFAULT_SYSTEM_PROMPT}]
+            self.conversation_history = [{"role": "system", "content": _DEFAULT_SYSTEM_PROMPT}]
         if self._MEMORIES_PATH is None:
             self._MEMORIES_PATH = "memories.json"
 
@@ -70,9 +73,17 @@ class Chat:
 
         return self._MODEL_NAME
 
-    def _append_message(self, role: str, content: str) -> None:
+    def _append_message(self, role: str, content: str, DO_TIMESTAMP: bool = True) -> None:
         """Appends a message to the conversation history."""
-        self.conversation_history.append({"role": role, "content": content})
+
+        to_append: dict[str, Optional[str]] = {"role": role, "content": content}
+
+        if DO_TIMESTAMP:
+            now = datetime.datetime.now()
+            now_str = now.strftime("%Y-%m-%d %H:%M:%S")
+            to_append.update({"timestamp": now_str})
+
+        self.conversation_history.append(to_append)
 
     def save_memories(self) -> None:
         if self._MEMORIES_PATH is None:
