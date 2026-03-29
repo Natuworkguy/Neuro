@@ -1,50 +1,52 @@
-from __future__ import annotations
-
+import pyttsx3
 import multiprocessing
 
 
+def _speak_worker(text: str, rate: int, volume: float, voice_index: int) -> None:
+    """Runs in a separate process — fresh engine every time, no state issues."""
+    engine = pyttsx3.init()
+    engine.setProperty("rate", rate)
+    engine.setProperty("volume", volume)
+
+    voices = engine.getProperty("voices")
+    if voices and voice_index < len(voices): # pyright: ignore[reportArgumentType]
+        engine.setProperty("voice", voices[voice_index].id) # pyright: ignore[reportIndexIssue]
+
+    engine.say(text)
+    engine.runAndWait()
+    engine.stop()
+
+
 class TTSEngine:
-    def __init__(self, rate: int = 175, volume: float = 1.0, voice_index: int = 0, enabled: bool = True) -> None:
+    """
+    Reliable TTS engine that spawns a fresh process per utterance.
+    Avoids all pyttsx3 runAndWait() state corruption issues.
+    """
+
+    def __init__(self, rate: int = 175, volume: float = 1.0, voice_index: int = 0) -> None:
         self._rate = rate
         self._volume = volume
         self._voice_index = voice_index
-        self._enabled = enabled
 
-    @staticmethod
-    def _speak_worker(text: str, rate: int, volume: float, voice_index: int) -> None:
-        import pyttsx3
-
-        engine = pyttsx3.init()
-        engine.setProperty("rate", rate)
-        engine.setProperty("volume", volume)
-        voices = engine.getProperty("voices")
-        if voices and 0 <= voice_index < len(voices):
-            engine.setProperty("voice", voices[voice_index].id)
-        engine.say(text)
-        engine.runAndWait()
-        engine.stop()
-
-    def speak(self, text: str, block: bool = True) -> multiprocessing.Process | None:
-        if not self._enabled:
-            return None
+    def speak(self, text: str, block: bool = True) -> multiprocessing.Process:
+        """
+        Speak the given text.
+        - block=True  → waits until speech is finished before returning
+        - block=False → returns immediately (fire and forget)
+        """
         p = multiprocessing.Process(
-            target=self._speak_worker,
+            target=_speak_worker,
             args=(text, self._rate, self._volume, self._voice_index),
-            daemon=True,
+            daemon=True
         )
         p.start()
         if block:
             p.join()
         return p
 
-    def list_voices(self) -> list[str]:
-        try:
-            import pyttsx3
-        except Exception:
-            return []
+    def list_voices(self) -> None:
+        """Print available system voices."""
         engine = pyttsx3.init()
-        voice_names: list[str] = []
-        for i, voice in enumerate(engine.getProperty("voices")):
-            voice_names.append(f"[{i}] {voice.name} | {voice.id}")
+        for i, voice in enumerate(engine.getProperty("voices")): # type: ignore
+            print(f"[{i}] {voice.name} | {voice.id}")
         engine.stop()
-        return voice_names

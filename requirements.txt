@@ -2,7 +2,3 @@ colorama
 pyttsx3
 vosk
 pyaudio
-requests
-pyserial
-pytest
-tomli; python_version < '3.11'
