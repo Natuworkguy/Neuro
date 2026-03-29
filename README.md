@@ -1,161 +1,167 @@
-<div align="center">
+# Neuro Voice Assistant
 
-# 🧠 Neuro Voice Assistant
-### *Fully Local • Windows-First • 3D-Printer Aware*
+A Python-based voice-enabled chatbot that combines speech recognition, text-to-speech, and AI conversation capabilities using Ollama as the LLM backend.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Local-First](https://img.shields.io/badge/AI-Local%20First-success)
-![Platform](https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-informational)
-![UI](https://img.shields.io/badge/UI-Tkinter-8A2BE2)
+## Features
 
-</div>
+- **Speech-to-Text (STT)**: Real-time voice input using Vosk with silence detection
+- **Text-to-Speech (TTS)**: Natural voice output with configurable voice selection
+- **AI Chat**: LLM-powered conversations via Ollama integration
+- **Conversation Memory**: Persistent conversation history stored as JSON
+- **Configurable Settings**: Easy configuration via `config.toml`
+- **Cross-platform Audio**: PyAudio support for multiple audio devices
 
-Neuro is a **fully local voice assistant** designed to work best on **Windows** while staying as cross-platform as possible.
+## Requirements
 
-It combines:
-- 🎙️ **Vosk** for offline speech-to-text
-- 🧠 **Ollama** for local LLM inference
-- 🔊 **pyttsx3** for local text-to-speech
-- 🖨️ **Serial (COM) + Network printer support** for 3D printer control
-- 🖥️ **Tkinter desktop UI** for one-click voice and printer actions
+- Python 3.8+
+- Ollama server running locally or on a network
+- Microphone and speakers (or audio I/O devices)
 
----
+### Python Dependencies
 
-## ✨ Highlights
+- `colorama` - Colored terminal output
+- `pyttsx3` - Text-to-speech engine
+- `vosk` - Speech-to-text recognition
+- `pyaudio` - Audio I/O
 
-- **Offline-first pipeline** (voice in, LLM response, voice out)
-- **Windows-friendly defaults** (COM serial pattern, desktop UI)
-- **Config-driven 3D printer connections**
-- **Memory persistence** (`memories.json`)
-- **Simple, clean dark-style UI** with quick action buttons
+## Installation
 
----
+1. **Clone the repository** (or navigate to the project directory)
 
-## 🚀 Quick Start
+2. **Create a virtual environment** (optional but recommended):
 
-### 1) Install dependencies
+   ```bash
+   python -m venv env
+   .\env\Scripts\activate  # On Windows
+   # or
+   source env/bin/activate  # On macOS/Linux
+   ```
 
-```bash
-pip install -r requirements.txt
+3. **Install dependencies**:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Download Vosk model**:
+   - The project expects a Vosk model in `models/vosk-model-small-en-us-0.15/`
+   - Download from: [https://alphacephei.com/vosk/models](https://alphacephei.com/vosk/models)
+   - Extract to the `models/` directory
+
+5. **Set up Ollama**:
+   - Install Ollama from [https://ollama.ai](https://ollama.ai)
+   - Start the Ollama server
+   - Pull a language model: `ollama pull mistral` (or your preferred model)
+
+## Configuration
+
+Edit `config.toml` to customize settings.
+These are the default settings:
+
+```toml
+OLLAMA_BASE_URL = "http://192.168.12.34:11434" # Ollama server URL
+OLLAMA_MODEL_NAME = "gemma2"                   # Model name to use
+MEMORIES_PATH = "memories.json"                # Conversation history file
+SYSTEM_PROMPT = "You are a helpful assistant." # Ollama model system prompt
+SHOW_RESPONSE = true                           # Enable showing the model's response in the console in addition to speaking it.
+STT_DEVICE_INDEX = 3                           # Audio input device
+STT_VOSK_MODEL_PATH = "models/vosk-model-small-en-us-0.15"
+STT_SILENCE_TIMEOUT = 2.0                      # Seconds of silence to end recording
+TTS_VOLUME = 1.0                               # Volume (0.0-1.0)
+TTS_RATE = 175                                 # Speech rate (words per minute)
 ```
 
-### 2) Install and start Ollama
+### Finding Your Audio Device Index
+
+If Neuro cannot hear you, try changing the input device.
+To do this, change the STT_DEVICE_INDEX on config.toml.
+To find the correct audio device index for your microphone, run:
 
 ```bash
-ollama serve
-ollama pull llama3.1:8b
+python3 tools/check_audio.py
 ```
 
-### 3) Download a Vosk model
-
-Download from <https://alphacephei.com/vosk/models> and extract to:
+This command outputs a list with the following format:
 
 ```text
-models/vosk-model-small-en-us-0.15/
+[INDEX]: [NAME] - Input channels: [INPUT CHANNELS]
 ```
 
-### 4) Launch Neuro
+Find the input device that you want to use, then put the index into config.toml.
+
+## Usage
+
+Run the voice assistant:
 
 ```bash
 python run.py
 ```
 
-> On first run, Neuro auto-creates `config.toml` if it doesn't exist.
+The assistant will:
 
----
+1. Start and verify the Ollama server connection
+2. List available system voices (you can customize which voice is used)
+3. Begin listening for voice input
+4. Process your speech, get a response from Ollama's LLM
+5. Speak the response back to you
+6. Repeat until you press `Ctrl+C`
 
-## ⚙️ Configuration (`config.toml`)
+When you exit (Ctrl+C), it automatically saves the conversation history to `memories.json` (or whatever file is configured in config.toml).
 
-```toml
-APP_NAME = "Neuro Local Assistant"
-SHOW_RESPONSE = true
-OLLAMA_BASE_URL = "http://127.0.0.1:11434"
-OLLAMA_MODEL_NAME = "llama3.1:8b"
-SYSTEM_PROMPT = "You are Neuro, a practical offline voice assistant."
-MEMORIES_PATH = "memories.json"
-UI_MODE = "tkinter" # or "cli"
-WINDOWS_OPTIMIZED = true
+## Project Structure
 
-STT_DEVICE_INDEX = 0
-STT_SAMPLE_RATE = 16000
-STT_SILENCE_TIMEOUT = 1.8
-STT_VOSK_MODEL_PATH = "models/vosk-model-small-en-us-0.15"
-
-TTS_ENABLED = true
-TTS_RATE = 175
-TTS_VOLUME = 1.0
-TTS_VOICE_INDEX = 0
-
-PRINTER_ENABLED = true
-
-[[PRINTERS]]
-name = "local_com_printer"
-type = "serial"
-port = "COM3"
-baudrate = 115200
-timeout = 2.0
-enabled = false
-
-[[PRINTERS]]
-name = "lan_printer"
-type = "network"
-host = "192.168.1.50"
-port = 9100
-timeout = 2.0
-enabled = false
+```text
+.
+├── run.py                    # Main entry point
+├── config.toml              # Configuration file
+├── requirements.txt         # Python dependencies
+├── memories.json           # Conversation history (auto-created)
+├── app/
+│   ├── __init__.py         # Main App class
+│   ├── chat.py             # Chat/LLM interface with Ollama
+│   ├── config_loader.py    # Configuration loading
+│   ├── stt.py              # Speech-to-text with Vosk
+│   └── tts.py              # Text-to-speech with pyttsx3
+├── models/
+│   └── vosk-model-small-en-us-0.15/  # Vosk model directory
+└── env/                    # Virtual environment (if created)
 ```
 
-### 🖨️ 3D Printer Modes
+## How It Works
 
-| Mode | Best For | Required Keys |
-|---|---|---|
-| `serial` | USB/COM direct connection (great on Windows) | `port`, `baudrate`, `timeout` |
-| `network` | LAN-connected printer servers | `host`, `port`, `timeout` |
+1. **Audio Input**: The `stt.py` module listens to your configured microphone using PyAudio
+2. **Speech Recognition**: Vosk processes the audio and converts it to text
+3. **Chat Processing**: The `chat.py` module sends your message to the Ollama LLM server
+4. **Memory Management**: Your conversation is tracked in memory for context
+5. **Audio Output**: pyttsx3 converts the LLM response to speech and plays it
 
-**Tip:** set `enabled = true` only for printers you want Neuro to talk to.
+## Troubleshooting
 
----
+### Ollama Server Not Found
 
-## 🧭 Usage
+- Ensure Ollama is running: `ollama serve`
+- Check the `OLLAMA_BASE_URL` in config.toml matches your server address
+- Test connectivity: `curl http://your-ollama-url/`
 
-In the desktop UI:
-- **🎙 Listen** → captures speech and sends prompt to Ollama
-- **🔌 Ping Printers** → checks enabled printer connectivity
-- **📤 Send G-code** → sends one G-code line (e.g., `M105`)
+### No Audio Input / Output
 
-For CLI mode, set:
+- Verify `STT_DEVICE_INDEX` is correct using the audio device script above
+- Check microphone/speaker are properly connected
+- Run `python run.py` and look for audio device errors
 
-```toml
-UI_MODE = "cli"
-```
+### Vosk Model Not Found
 
----
+- Ensure the model path in config.toml is correct
+- Download the model from: [https://alphacephei.com/vosk/models](https://alphacephei.com/vosk/models)
 
-## 🧪 Testing
+## License
 
-```bash
-pytest
-```
+Created by @Natuworkguy
 
-The test suite validates key offline logic, including:
-- config defaults + bootstrap behavior
-- printer filtering and unsupported-type handling
+## Contributing
 
----
-
-## 🛠️ Troubleshooting
-
-- **Ollama offline** → ensure `ollama serve` is running and `OLLAMA_BASE_URL` is correct.
-- **No STT output** → verify Vosk model path and microphone device index.
-- **Need input device index** → run:
-  ```bash
-  python tools/check_audio.py
-  ```
-- **Printer communication fails** → validate COM/IP settings, baudrate, cable/network path, and firmware expectations.
+Feel free to submit issues and enhancement requests!
 
 ---
 
-## 📌 Notes
-
-- Neuro is designed for **local-first workflows** with minimal cloud dependence.
-- Hardware-dependent features (microphones, speakers, printers) rely on your machine/runtime setup.
+**Note**: This assistant requires an active Ollama server to function. It works best with models optimized for conversation like Mistral, Llama 2, or similar.
