@@ -25,7 +25,7 @@ class App:
         print("=== End of Voice List ===")
         print("Used Voice 0\n")
 
-        self.chat = Chat(base_url=self._OLLAMA_BASE_URL, MODEL_NAME=config.get("OLLAMA_MODEL_NAME", None) ,MEMORIES_PATH=config.get("MEMORIES_PATH", None), SYSTEM_PROMPT=config.get("SYSTEM_PROMPT", None))
+        self.chat = Chat(base_url=self._OLLAMA_BASE_URL, MODEL_NAME=config.get("OLLAMA_MODEL_NAME", None) ,MEMORIES_PATH=config.get("MEMORIES_PATH", None))
         print(f"Configured chat to Ollama server at {self._OLLAMA_BASE_URL}")
         print("Testing ollama server...")
         if not is_ollama_online(self._OLLAMA_BASE_URL):

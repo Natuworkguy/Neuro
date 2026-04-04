@@ -25,6 +25,7 @@ except Exception as e:
     print(f"{Fore.RED}ERROR: Could not load default system prompt. (resources/DEFAULT_SYSTEM_PROMPT) \"{e}\"{Style.RESET_ALL}")
     sys.exit(1)
 
+
 def is_ollama_online(host: str) -> bool:
     try:
         response = requests.get(f"{host}/", timeout=3)
@@ -34,6 +35,7 @@ def is_ollama_online(host: str) -> bool:
     except requests.exceptions.Timeout:
         return False
 
+
 def fix_base_url(base_url: Optional[str], DO_LOGGING = False) -> str:
     if base_url is None:
         base_url = _DEFAULT_BASE_URL
@@ -42,8 +44,9 @@ def fix_base_url(base_url: Optional[str], DO_LOGGING = False) -> str:
 
     return base_url
 
+
 class Chat:
-    def __init__(self, base_url: str, MODEL_NAME: Optional[str], MEMORIES_PATH: Optional[str], SYSTEM_PROMPT: Optional[str] = None) -> None:
+    def __init__(self, base_url: str, MODEL_NAME: Optional[str], MEMORIES_PATH: Optional[str]) -> None:
         self._MEMORIES_PATH = MEMORIES_PATH
         self._MODEL_NAME = MODEL_NAME
         self.base_url = base_url.rstrip("/")
@@ -54,10 +57,8 @@ class Chat:
             print(f"{Fore.RED}ERROR: Model name must be configured in config.toml.{Style.RESET_ALL}")
             sys.exit(1)
 
-        if SYSTEM_PROMPT is not None:
-            self.conversation_history = [{"role": "system", "content": SYSTEM_PROMPT}]
-        else:
-            self.conversation_history = [{"role": "system", "content": _DEFAULT_SYSTEM_PROMPT}]
+        self.conversation_history = [{"role": "system", "content": _DEFAULT_SYSTEM_PROMPT}]
+
         if self._MEMORIES_PATH is None:
             self._MEMORIES_PATH = "memories.json"
 

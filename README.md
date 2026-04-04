@@ -62,7 +62,6 @@ These are the default settings:
 OLLAMA_BASE_URL = "http://192.168.12.34:11434" # Ollama server URL
 OLLAMA_MODEL_NAME = "gemma2"                   # Model name to use
 MEMORIES_PATH = "memories.json"                # Conversation history file
-SYSTEM_PROMPT = "You are a helpful assistant." # Ollama model system prompt
 SHOW_RESPONSE = true                           # Enable showing the model's response in the console in addition to speaking it.
 STT_DEVICE_INDEX = 3                           # Audio input device
 STT_VOSK_MODEL_PATH = "models/vosk-model-small-en-us-0.15"
