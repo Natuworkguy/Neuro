@@ -2,6 +2,9 @@
 
 A Python-based voice-enabled chatbot that combines speech recognition, text-to-speech, and AI conversation capabilities using Ollama as the LLM backend.
 
+> [!IMPORTANT]
+> Neuro is now [FLASH](https://flashproject.dev/) Voice
+
 ## Features
 
 - **Speech-to-Text (STT)**: Real-time voice input using Vosk with silence detection
